@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>数式→音楽コンバーター</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- Tabler アイコン -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+  <!-- MathJS -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/12.4.3/math.min.js"></script>
+</head>
+<body>
+<div class="container">
+
+  <!-- プリセット -->
+  <div class="card">
+    <div class="lbl">プリセット</div>
+    <div id="preset-area"></div>
+  </div>
+
+  <!-- 数式入力 -->
+  <div class="card">
+    <div class="lbl">数式（t, x = 0〜1　A B C D = パラメータ）</div>
+    <div id="track-list"></div>
+    <button onclick="addTrack()" style="margin-top:4px;font-size:12px;padding:4px 11px;">
+      <i class="ti ti-plus" aria-hidden="true"></i> トラック追加
+    </button>
+  </div>
+
+  <!-- 入力ガイド -->
+  <div class="card">
+    <button class="guide-toggle" onclick="toggleGuide()" id="gbtn">
+      <i class="ti ti-info-circle" aria-hidden="true"></i>
+      <span>入力ガイドを表示</span>
+      <i class="ti ti-chevron-down" id="gchev" aria-hidden="true"></i>
+    </button>
+    <div id="gbody" style="display:none;">
+      <div class="guide-body">
+        <div class="lbl" style="margin-bottom:3px;">変数・演算・対数</div>
+        <table class="guide-table">
+          <tr><td>t, x</td><td>時間・ステップ位置（0〜1）</td></tr>
+          <tr><td>A B C D</td><td>パラメータスライダーの値</td></tr>
+          <tr><td>PI / E</td><td>π / e</td></tr>
+          <tr><td>x^2, pow(x,2)</td><td>x の 2 乗</td></tr>
+          <tr><td>sqrt(x)</td><td>√x</td></tr>
+          <tr><td>log(x)</td><td>自然対数 ln x（底 e）</td></tr>
+          <tr><td>log(x, 10)</td><td>常用対数 log₁₀ x</td></tr>
+          <tr><td>log(x, 2)</td><td>二進対数 log₂ x</td></tr>
+          <tr><td>log(x, A)</td><td>底 A の対数 logₐ x</td></tr>
+          <tr><td>exp(x)</td><td>e^x（指数関数）</td></tr>
+          <tr><td>abs(x)</td><td>|x|（絶対値）</td></tr>
+          <tr><td>floor(x)</td><td>⌊x⌋（切り捨て）</td></tr>
+          <tr><td>x - floor(x)</td><td>小数部分（鋸歯波に使用）</td></tr>
+          <tr><td>sign(x)</td><td>符号関数（±1）</td></tr>
+        </table>
+        <div class="lbl" style="margin-top:8px;margin-bottom:3px;">クイック入力</div>
+        <div style="line-height:2.1;">
+          <button class="chip" onclick="insertSnippet('sin(2*PI*t)')">sin(2*PI*t)</button>
+          <button class="chip" onclick="insertSnippet('cos(2*PI*t*A)')">cos(2*PI*t*A)</button>
+          <button class="chip" onclick="insertSnippet('exp(-3*x)*sin(2*PI*t*A)')">指数減衰×sin</button>
+          <button class="chip" onclick="insertSnippet('x^2-0.5')">x²-0.5</button>
+          <button class="chip" onclick="insertSnippet('log(x+0.01,10)')">log₁₀</button>
+          <button class="chip" onclick="insertSnippet('x-floor(x+0.5)')">鋸歯波</button>
+          <button class="chip" onclick="insertSnippet('sin(2*PI*t)+0.5*sin(4*PI*t)+0.25*sin(6*PI*t)')">倍音列</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- パラメータスライダー -->
+  <div class="card">
+    <div class="lbl" style="margin-bottom:5px;">パラメータスライダー（A・B・C・D）</div>
+    <div id="param-sliders"></div>
+  </div>
+
+  <!-- 合成波形 -->
+  <div class="card">
+    <div class="lbl" style="margin-bottom:4px;">合成波形</div>
+    <canvas id="wave-cv" height="72"></canvas>
+  </div>
+
+  <!-- ピアノロール -->
+  <div class="card">
+    <div class="lbl" style="margin-bottom:4px;">
+      ピアノロール <span id="roll-info"></span>
+    </div>
+    <canvas id="roll-cv" height="110"></canvas>
+  </div>
+
+  <!-- 統計カード -->
+  <div class="stat-grid">
+    <div class="stat"><div class="sv" id="st-bpm">120</div><div class="sl">BPM</div></div>
+    <div class="stat"><div class="sv" id="st-notes">16</div><div class="sl">音の数</div></div>
+    <div class="stat"><div class="sv" id="st-tracks">1</div><div class="sl">トラック</div></div>
+    <div class="stat"><div class="sv" id="st-chord">OFF</div><div class="sl">和音</div></div>
+  </div>
+
+  <!-- 設定パネル -->
+  <div class="card">
+    <div class="settings-grid">
+
+      <!-- 共通設定 -->
+      <div>
+        <div class="lbl">共通設定</div>
+        <div class="row">
+          <label for="sl-n">音の数</label>
+          <input type="range" id="sl-n" min="4" max="32" step="1" value="16"
+                 oninput="nOut.textContent=this.value;recompute()">
+          <span class="val" id="nOut">16</span>
+        </div>
+        <div class="row">
+          <label for="sl-bpm">テンポ</label>
+          <input type="range" id="sl-bpm" min="40" max="240" step="1" value="120"
+                 oninput="bpmOut.textContent=this.value;st_bpm.textContent=this.value;">
+          <span class="val" id="bpmOut">120</span>
+        </div>
+        <div class="row">
+          <label for="sl-root">基音 (Hz)</label>
+          <input type="range" id="sl-root" min="110" max="880" step="1" value="220"
+                 oninput="rootOut.textContent=this.value+'Hz';recompute()">
+          <span class="val" id="rootOut">220Hz</span>
+        </div>
+        <div class="row">
+          <label for="sl-oct">音域 (oct)</label>
+          <input type="range" id="sl-oct" min="1" max="4" step="0.5" value="2"
+                 oninput="octOut.textContent=this.value;recompute()">
+          <span class="val" id="octOut">2</span>
+        </div>
+      </div>
+
+      <!-- エフェクト・音楽 -->
+      <div>
+        <div class="lbl">エフェクト・音楽</div>
+        <div class="row">
+          <label for="sel-sc">スケール</label>
+          <select id="sel-sc" onchange="recompute()" style="flex:1;">
+            <option value="major">メジャー</option>
+            <option value="minor">マイナー</option>
+            <option value="penta">ペンタトニック</option>
+            <option value="harmonic">和声短音階</option>
+            <option value="ryukyu">琉球音階</option>
+            <option value="chrom">クロマティック</option>
+          </select>
+        </div>
+        <div class="row">
+          <label for="sel-chord">和音モード</label>
+          <select id="sel-chord" style="flex:1;"
+            onchange="st_chord.textContent=this.options[this.selectedIndex].text.split('（')[0];recompute()">
+            <option value="none">OFF</option>
+            <option value="triad">三和音（1-3-5）</option>
+            <option value="seventh">七の和音</option>
+            <option value="octave">オクターブ</option>
+          </select>
+        </div>
+        <div class="row">
+          <label for="sl-rev">リバーブ</label>
+          <input type="range" id="sl-rev" min="0" max="100" step="1" value="25"
+                 oninput="revOut.textContent=this.value+'%'">
+          <span class="val" id="revOut">25%</span>
+        </div>
+        <div class="row">
+          <label for="sl-atk">アタック</label>
+          <input type="range" id="sl-atk" min="1" max="100" step="1" value="8"
+                 oninput="atkOut.textContent=this.value+'ms'">
+          <span class="val" id="atkOut">8ms</span>
+        </div>
+        <div class="row">
+          <label for="sl-rel">リリース</label>
+          <input type="range" id="sl-rel" min="50" max="2000" step="50" value="400"
+                 oninput="relOut.textContent=this.value+'ms'">
+          <span class="val" id="relOut">400ms</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- アクション -->
+  <div class="action-row">
+    <button id="play-btn" onclick="togglePlay()">▶ 再生</button>
+    <button onclick="recompute()">再計算</button>
+  </div>
+
+  <!-- 参照用（JS からの stat 更新） -->
+  <span id="st_bpm"   style="display:none;"></span>
+  <span id="st_chord" style="display:none;"></span>
+
+</div>
+
+<script>
+  const st_bpm   = document.getElementById('st-bpm');
+  const st_chord = document.getElementById('st-chord');
+</script>
+<script src="script.js"></script>
+</body>
+</html>

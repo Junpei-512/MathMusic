@@ -1,0 +1,467 @@
+/* ── リセット ── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* ── ベース ── */
+body {
+  font-family: 'Helvetica Neue', Arial, sans-serif;
+  background: #f5f4f0;
+  color: #1a1a18;
+  min-height: 100vh;
+  padding: 1.25rem 1rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  body { background: #1a1a18; color: #e8e6df; }
+}
+
+.container {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+/* ── カード ── */
+.card {
+  background: #fff;
+  border: 0.5px solid rgba(0,0,0,0.12);
+  border-radius: 12px;
+  padding: .85rem 1.05rem;
+  margin-bottom: 10px;
+}
+
+@media (prefers-color-scheme: dark) {
+  .card { background: #232321; border-color: rgba(255,255,255,0.1); }
+}
+
+/* ── ラベル ── */
+.lbl {
+  font-size: 12px;
+  color: #888780;
+  margin-bottom: 4px;
+}
+
+/* ── スライダー行 ── */
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 7px;
+}
+.row label {
+  min-width: 74px;
+  font-size: 12px;
+  color: #888780;
+}
+.row .val {
+  min-width: 40px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #1a1a18;
+}
+@media (prefers-color-scheme: dark) {
+  .row label { color: #888780; }
+  .row .val  { color: #e8e6df; }
+}
+.row input[type="range"] {
+  flex: 1;
+  accent-color: #1D9E75;
+}
+
+/* ── セレクト ── */
+select {
+  font-size: 12px;
+  padding: 4px 6px;
+  border-radius: 8px;
+  border: 0.5px solid rgba(0,0,0,0.18);
+  background: #fff;
+  color: #1a1a18;
+  outline: none;
+  cursor: pointer;
+}
+@media (prefers-color-scheme: dark) {
+  select { background: #2c2c2a; color: #e8e6df; border-color: rgba(255,255,255,0.15); }
+}
+
+/* ── テキスト入力 ── */
+input[type="text"] {
+  width: 100%;
+  font-size: 13px;
+  font-family: 'Courier New', monospace;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 0.5px solid rgba(0,0,0,0.18);
+  background: #fff;
+  color: #1a1a18;
+  outline: none;
+}
+input[type="text"]:focus {
+  border-color: #378ADD;
+}
+@media (prefers-color-scheme: dark) {
+  input[type="text"] { background: #2c2c2a; color: #e8e6df; border-color: rgba(255,255,255,0.15); }
+}
+
+/* ── ボタン ── */
+button {
+  padding: 6px 14px;
+  border-radius: 8px;
+  border: 0.5px solid rgba(0,0,0,0.2);
+  background: #fff;
+  color: #1a1a18;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+button:hover { background: #f1efe8; }
+@media (prefers-color-scheme: dark) {
+  button { background: #2c2c2a; color: #e8e6df; border-color: rgba(255,255,255,0.15); }
+  button:hover { background: #3a3a38; }
+}
+
+#play-btn {
+  padding: 7px 18px;
+  font-size: 13px;
+}
+
+/* ── トラック ── */
+.track {
+  background: #f1efe8;
+  border-radius: 8px;
+  padding: 8px 10px;
+  margin-bottom: 6px;
+  border: 0.5px solid rgba(0,0,0,0.1);
+}
+@media (prefers-color-scheme: dark) {
+  .track { background: #2c2c2a; border-color: rgba(255,255,255,0.08); }
+}
+
+.track-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 5px;
+}
+
+.track-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.track-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: #1a1a18;
+  flex: 1;
+}
+@media (prefers-color-scheme: dark) {
+  .track-name { color: #e8e6df; }
+}
+
+.track-mute {
+  font-size: 11px;
+  padding: 2px 7px;
+  border-radius: 20px;
+}
+.track-mute.muted {
+  background: #FAEEDA;
+  color: #633806;
+  border-color: #EF9F27;
+}
+@media (prefers-color-scheme: dark) {
+  .track-mute.muted { background: #412402; color: #FAC775; }
+}
+
+.track-remove {
+  font-size: 11px;
+  padding: 2px 7px;
+  border-radius: 20px;
+  background: #f1efe8;
+  color: #888780;
+}
+@media (prefers-color-scheme: dark) {
+  .track-remove { background: #1a1a18; color: #888780; }
+}
+
+/* ── エラー ── */
+.err {
+  font-size: 11px;
+  color: #E24B4A;
+  min-height: 13px;
+  margin-top: 2px;
+}
+
+/* ── 数学プレビュー ── */
+.math-preview {
+  min-height: 26px;
+  padding: 5px 9px;
+  background: #f1efe8;
+  border-radius: 8px;
+  border-left: 2px solid #85B7EB;
+  margin-top: 4px;
+  font-size: 14px;
+  color: #1a1a18;
+  line-height: 1.5;
+  word-break: break-all;
+}
+@media (prefers-color-scheme: dark) {
+  .math-preview { background: #2c2c2a; color: #e8e6df; }
+}
+
+.math-preview .frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: middle;
+  margin: 0 1px;
+  line-height: 1.1;
+}
+.math-preview .frac .num {
+  border-bottom: 1px solid #1a1a18;
+  padding: 0 2px;
+  font-size: .84em;
+}
+@media (prefers-color-scheme: dark) {
+  .math-preview .frac .num { border-bottom-color: #e8e6df; }
+}
+.math-preview .frac .den {
+  padding: 0 2px;
+  font-size: .84em;
+}
+.math-preview sup { font-size: .64em; vertical-align: super; line-height: 0; }
+.math-preview sub { font-size: .64em; vertical-align: sub;   line-height: 0; }
+.math-preview .fn { color: #185FA5; }
+@media (prefers-color-scheme: dark) {
+  .math-preview .fn { color: #85B7EB; }
+}
+
+/* ── プリセット ── */
+.cat-label {
+  font-size: 11px;
+  font-weight: 500;
+  color: #888780;
+  margin: 9px 0 3px;
+}
+
+.preset-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.preset-card {
+  background: #f1efe8;
+  border: 0.5px solid rgba(0,0,0,0.12);
+  border-radius: 8px;
+  padding: 7px 9px;
+  cursor: pointer;
+  transition: border-color 0.15s;
+  text-align: left;
+}
+.preset-card:hover { border-color: rgba(0,0,0,0.25); }
+.preset-card.active {
+  border-color: #85B7EB;
+  background: #E6F1FB;
+}
+@media (prefers-color-scheme: dark) {
+  .preset-card { background: #2c2c2a; border-color: rgba(255,255,255,0.1); }
+  .preset-card:hover { border-color: rgba(255,255,255,0.25); }
+  .preset-card.active { background: #0C447C; border-color: #85B7EB; }
+}
+
+.preset-card .p-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: #1a1a18;
+  margin-bottom: 2px;
+}
+.preset-card.active .p-name { color: #0C447C; }
+@media (prefers-color-scheme: dark) {
+  .preset-card .p-name { color: #e8e6df; }
+  .preset-card.active .p-name { color: #B5D4F4; }
+}
+
+.preset-card .p-formula {
+  font-size: 10px;
+  font-family: 'Courier New', monospace;
+  color: #888780;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.preset-card .p-tags {
+  margin-top: 4px;
+  display: flex;
+  gap: 3px;
+  flex-wrap: wrap;
+}
+.preset-card .p-tag {
+  font-size: 10px;
+  padding: 1px 5px;
+  border-radius: 10px;
+  background: #fff;
+  color: #888780;
+  border: 0.5px solid rgba(0,0,0,0.1);
+}
+@media (prefers-color-scheme: dark) {
+  .preset-card .p-tag { background: #1a1a18; border-color: rgba(255,255,255,0.08); }
+}
+
+/* ── パラメータスライダー ── */
+.param-slider {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+.param-slider .p-name {
+  min-width: 18px;
+  font-size: 13px;
+  font-weight: 500;
+  font-family: 'Courier New', monospace;
+  color: #1a1a18;
+}
+.param-slider .p-val {
+  min-width: 34px;
+  font-size: 12px;
+  color: #888780;
+  text-align: right;
+}
+@media (prefers-color-scheme: dark) {
+  .param-slider .p-name { color: #e8e6df; }
+}
+.param-slider input[type="range"] {
+  flex: 1;
+  accent-color: #378ADD;
+}
+
+/* ── Canvas ── */
+canvas {
+  display: block;
+  width: 100%;
+  border-radius: 8px;
+}
+
+/* ── 統計カード ── */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 7px;
+  margin-bottom: 10px;
+}
+.stat {
+  background: #f1efe8;
+  border-radius: 8px;
+  padding: 7px 10px;
+  text-align: center;
+}
+@media (prefers-color-scheme: dark) {
+  .stat { background: #2c2c2a; }
+}
+.stat .sv {
+  font-size: 17px;
+  font-weight: 500;
+  color: #1a1a18;
+}
+.stat .sl {
+  font-size: 11px;
+  color: #888780;
+}
+@media (prefers-color-scheme: dark) {
+  .stat .sv { color: #e8e6df; }
+}
+
+/* ── 設定グリッド ── */
+.settings-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+@media (max-width: 520px) {
+  .settings-grid { grid-template-columns: 1fr; }
+}
+
+/* ── アクション行 ── */
+.action-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* ── ガイド ── */
+.guide-toggle {
+  font-size: 12px;
+  color: #185FA5;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 5px;
+  background: none;
+  border: none;
+  padding: 0;
+}
+@media (prefers-color-scheme: dark) {
+  .guide-toggle { color: #85B7EB; }
+}
+
+.guide-body {
+  background: #f1efe8;
+  border-radius: 8px;
+  padding: 9px 11px;
+  margin-bottom: 7px;
+}
+@media (prefers-color-scheme: dark) {
+  .guide-body { background: #2c2c2a; }
+}
+
+.guide-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+.guide-table td {
+  padding: 2px 5px;
+  vertical-align: top;
+}
+.guide-table td:first-child {
+  font-family: 'Courier New', monospace;
+  color: #185FA5;
+  white-space: nowrap;
+  width: 44%;
+}
+.guide-table td:last-child { color: #888780; }
+@media (prefers-color-scheme: dark) {
+  .guide-table td:first-child { color: #85B7EB; }
+}
+
+/* ── クイック入力チップ ── */
+.chip {
+  display: inline-block;
+  font-size: 11px;
+  font-family: 'Courier New', monospace;
+  padding: 1px 6px;
+  background: #E6F1FB;
+  color: #0C447C;
+  border-radius: 4px;
+  cursor: pointer;
+  margin: 1px;
+  border: none;
+}
+.chip:hover { opacity: 0.8; background: #E6F1FB; }
+@media (prefers-color-scheme: dark) {
+  .chip { background: #0C447C; color: #B5D4F4; }
+}
+
+/* ── ロールinfo ── */
+#roll-info {
+  font-size: 11px;
+  color: #888780;
+}
